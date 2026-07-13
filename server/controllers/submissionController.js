@@ -1,4 +1,4 @@
-﻿const Submission = require('../models/Submission');
+const Submission = require('../models/Submission');
 const Task = require('../models/Task');
 
 // @desc  Submit a task with a file upload
@@ -9,30 +9,18 @@ const submitTask = async (req, res) => {
   const { notes } = req.body;
 
   try {
-    // — any authenticated user can submit for any task
-    // — a talent can "submit" an Open or Approved task
-
     // Build the file URL from multer's saved file
-    // with a different PORT or base URL
     const fileUrl = req.file
       ? `http://localhost:5000/uploads/${req.file.filename}`
       : req.body.fileUrl || null;
-    // — no audit trail of re-submissions
-    let submission = await Submission.findOne({ taskId, talentId: req.user._id });
 
-    if (submission) {
-      // Overwrite: update in place
-      submission.fileUrl = fileUrl;
-      submission.notes = notes;
-      await submission.save();
-    } else {
-      submission = await Submission.create({
-        taskId,
-        talentId: req.user._id,
-        fileUrl,
-        notes,
-      });
-    }
+    // Always create a new submission document to prevent overwriting
+    const submission = await Submission.create({
+      taskId,
+      talentId: req.user._id,
+      fileUrl,
+      notes,
+    });
 
     // Update task status to Submitted
     await Task.findByIdAndUpdate(taskId, { status: 'Submitted' });
@@ -48,8 +36,10 @@ const submitTask = async (req, res) => {
 // @access Protect only — no admin guard
 const getSubmission = async (req, res) => {
   try {
+    // Sort by createdAt: -1 to fetch the latest submission
     const submission = await Submission.findOne({ taskId: req.params.taskId })
-      .populate('talentId', 'name email');
+      .populate('talentId', 'name email')
+      .sort({ createdAt: -1 });
 
     if (!submission) {
       return res.status(404).json({ message: 'No submission found for this task' });
@@ -84,7 +74,6 @@ const reviewSubmission = async (req, res) => {
   const { reviewStatus } = req.body;
 
   try {
-    // — any string is accepted and stored
     const submission = await Submission.findByIdAndUpdate(
       req.params.id,
       { reviewStatus },
@@ -96,8 +85,11 @@ const reviewSubmission = async (req, res) => {
     if (!submission) {
       return res.status(404).json({ message: 'Submission not found' });
     }
-    // — task stays 'Submitted' even after the submission is Approved/Rejected
-    // Proper flow: also update Task.status to 'Approved'/'Rejected'
+
+    // Propagation: Also update the associated Task status to 'Approved' or 'Rejected'
+    if (submission.taskId) {
+      await Task.findByIdAndUpdate(submission.taskId._id, { status: reviewStatus });
+    }
 
     res.json(submission);
   } catch (error) {
