@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { createTask, fetchTalents } from '../../api/tasks';
 
 const STATUS_OPTIONS = ['Open', 'Claimed', 'Submitted', 'Approved', 'Rejected'];
@@ -22,6 +22,11 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const today = new Date().toLocaleDateString('sv-SE');
+    if (form.dueDate && form.dueDate < today) {
+      alert('Due date cannot be in the past');
+      return;
+    }
     try {
       const { data } = await createTask({ ...form, assignedTo: form.assignedTo || undefined });
       onCreated(data);
@@ -70,7 +75,7 @@ const CreateTaskModal = ({ onClose, onCreated }) => {
             <div className="flex flex-col gap-1.5">
               <label className={labelCls}>Due Date</label>
               
-              <input type="date" name="dueDate" value={form.dueDate} onChange={handleChange} className={inputCls} />
+              <input type="date" name="dueDate" min={new Date().toLocaleDateString('sv-SE')} value={form.dueDate} onChange={handleChange} className={inputCls} />
             </div>
           </div>
 
