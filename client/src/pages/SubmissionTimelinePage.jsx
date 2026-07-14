@@ -43,7 +43,7 @@ const SubmissionTimelinePage = () => {
         if (data.length > 0 && data[0].taskId) {
           setTaskTitle(data[0].taskId.title);
         }
-      } catch (err) {
+      } catch {
         setError('Failed to load submission history.');
       } finally {
         setLoading(false);
