@@ -1,4 +1,4 @@
-﻿import API from './axios';
+import API from './axios';
 // but the token interceptor in axios.js must still fire (it does via the shared instance)
 export const submitTask = (taskId, formData) =>
   API.post(`/submissions/${taskId}`, formData, {
@@ -11,4 +11,6 @@ export const fetchAllSubmissions = () => API.get('/submissions/admin/all');
 
 export const reviewSubmission = (id, reviewStatus) =>
   API.put(`/submissions/${id}/review`, { reviewStatus });
+
+export const fetchSubmissionHistory = (taskId) => API.get(`/submissions/task/${taskId}`);
 

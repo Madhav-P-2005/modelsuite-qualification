@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Sidebar from '../../components/admin/Sidebar';
 import SubmissionReviewModal from '../../components/admin/SubmissionReviewModal';
 import { fetchAllSubmissions } from '../../api/submissions';
@@ -142,10 +143,18 @@ const SubmissionsPage = () => {
 
                       {/* Actions */}
                       <td className={tdCls}>
-                        <button onClick={() => setReviewTarget(sub)}
-                          className="px-3.5 py-1.5 bg-primary/10 text-primary border border-primary/30 rounded-lg text-[12px] font-semibold cursor-pointer hover:bg-primary/20 transition-colors font-sans whitespace-nowrap">
-                          Review
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button onClick={() => setReviewTarget(sub)}
+                            className="px-3.5 py-1.5 bg-primary/10 text-primary border border-primary/30 rounded-lg text-[12px] font-semibold cursor-pointer hover:bg-primary/20 transition-colors font-sans whitespace-nowrap">
+                            Review
+                          </button>
+                          {sub.taskId && (
+                            <Link to={`/tasks/${sub.taskId._id}/timeline`}
+                              className="px-3.5 py-1.5 bg-[#1F2937]/50 text-text-muted border border-border rounded-lg text-[12px] font-semibold cursor-pointer hover:bg-bg-hover hover:text-text-primary transition-colors font-sans whitespace-nowrap no-underline">
+                              History ↗
+                            </Link>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

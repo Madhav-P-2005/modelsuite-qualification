@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import SubmitTaskModal from './SubmitTaskModal';
 
 /* ── Status badge classes ── */
@@ -82,6 +83,31 @@ const MyTasksList = ({ tasks, onRefresh }) => {
 
             {/* Actions */}
             <div className="flex items-center gap-2 shrink-0">
+              {task.status !== 'Open' && (
+                <Link
+                  to={`/tasks/${task._id}/timeline`}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer border transition-all no-underline"
+                  style={{
+                    background: 'rgba(255,255,255,0.03)',
+                    color: 'rgba(255,255,255,0.7)',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    fontFamily: 'Inter, sans-serif',
+                  }}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
+                    e.currentTarget.style.color = '#FFFFFF';
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
+                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)';
+                    e.currentTarget.style.color = 'rgba(255,255,255,0.7)';
+                  }}
+                >
+                  History ↗
+                </Link>
+              )}
+
               {(task.status === 'Claimed' || task.status === 'Submitted') && (
                 <button
                   onClick={() => setSubmitTarget(task)}

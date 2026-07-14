@@ -1,10 +1,11 @@
-﻿import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import SubmissionsPage from './pages/admin/SubmissionsPage';
 import TalentDashboard from './pages/talent/TalentDashboard';
+import SubmissionTimelinePage from './pages/SubmissionTimelinePage';
 import NotFoundPage from './pages/NotFoundPage';
 // "Unauthorized" message — confusing UX for the user
 const PrivateRoute = ({ children, role }) => {
@@ -44,6 +45,22 @@ function App() {
             element={
               <PrivateRoute role="Talent">
                 <TalentDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/talent/tasks"
+            element={
+              <PrivateRoute role="Talent">
+                <TalentDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/tasks/:taskId/timeline"
+            element={
+              <PrivateRoute>
+                <SubmissionTimelinePage />
               </PrivateRoute>
             }
           />
