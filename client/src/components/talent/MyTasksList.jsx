@@ -2,14 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SubmitTaskModal from './SubmitTaskModal';
 
-/* ── Status badge classes ── */
-const STATUS_CLASS = {
-  Open:      'status-badge-Open',
-  Claimed:   'status-badge-Claimed',
-  Submitted: 'status-badge-Submitted',
-  Approved:  'status-badge-Approved',
-  Rejected:  'status-badge-Rejected',
-};
 
 /* ── Calendar icon ── */
 const IconCalendar = () => (
@@ -61,90 +53,154 @@ const MyTasksList = ({ tasks, onRefresh }) => {
 
   return (
     <>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-4">
         {tasks.map((task, i) => (
           <div key={task._id}
             className="task-card table-row-animate"
-            style={{ animationDelay: `${i * 0.06}s` }}>
+            style={{ 
+              animationDelay: `${i * 0.06}s`,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'stretch',
+              gap: '16px'
+            }}>
 
-            {/* Task info */}
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold truncate mb-0.5"
-                style={{ fontSize: '13.5px', color: '#E5E2E1', fontFamily: 'Inter, sans-serif' }}>
-                {task.title || 'Untitled Task'}
-              </p>
-              {fmtDate(task.dueDate) && (
-                <p className="flex items-center gap-1.5 text-[11.5px]" style={{ color: '#4B5563' }}>
-                  <IconCalendar />
-                  Due {fmtDate(task.dueDate)}
+            {/* Top row: Task info and actions */}
+            <div className="flex justify-between items-start gap-4">
+              {/* Task info */}
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold truncate mb-0.5"
+                  style={{ fontSize: '13.5px', color: '#E5E2E1', fontFamily: 'Inter, sans-serif' }}>
+                  {task.title || 'Untitled Task'}
                 </p>
-              )}
+                {fmtDate(task.dueDate) && (
+                  <p className="flex items-center gap-1.5 text-[11.5px]" style={{ color: '#4B5563' }}>
+                    <IconCalendar />
+                    Due {fmtDate(task.dueDate)}
+                  </p>
+                )}
+              </div>
+
+              {/* Actions */}
+              <div className="flex items-center gap-2 shrink-0">
+                {task.status !== 'Open' && (
+                  <Link
+                    to={`/tasks/${task._id}/timeline`}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer border transition-all no-underline"
+                    style={{
+                      background: 'rgba(255,255,255,0.03)',
+                      color: 'rgba(255,255,255,0.7)',
+                      borderColor: 'rgba(255,255,255,0.1)',
+                      fontFamily: 'Inter, sans-serif',
+                    }}
+                    onMouseEnter={e => {
+                      e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+                      e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
+                      e.currentTarget.style.color = '#FFFFFF';
+                    }}
+                    onMouseLeave={e => {
+                      e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
+                      e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)';
+                      e.currentTarget.style.color = 'rgba(255,255,255,0.7)';
+                    }}
+                  >
+                    History ↗
+                  </Link>
+                )}
+
+                {(task.status === 'Claimed' || task.status === 'Submitted') && (
+                  <button
+                    onClick={() => setSubmitTarget(task)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer border transition-all"
+                    style={{
+                      background: 'rgba(59,130,246,0.08)',
+                      color: '#60A5FA',
+                      borderColor: 'rgba(59,130,246,0.25)',
+                      fontFamily: 'Inter, sans-serif',
+                      transition: 'background 0.15s, border-color 0.15s',
+                    }}
+                    onMouseEnter={e => {
+                      e.currentTarget.style.background = 'rgba(59,130,246,0.16)';
+                      e.currentTarget.style.borderColor = 'rgba(59,130,246,0.4)';
+                    }}
+                    onMouseLeave={e => {
+                      e.currentTarget.style.background = 'rgba(59,130,246,0.08)';
+                      e.currentTarget.style.borderColor = 'rgba(59,130,246,0.25)';
+                    }}>
+                    <IconUpload />
+                    {task.status === 'Submitted' ? 'Re-submit' : 'Submit'}
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center gap-2 shrink-0">
-              {task.status !== 'Open' && (
-                <Link
-                  to={`/tasks/${task._id}/timeline`}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer border transition-all no-underline"
-                  style={{
-                    background: 'rgba(255,255,255,0.03)',
-                    color: 'rgba(255,255,255,0.7)',
-                    borderColor: 'rgba(255,255,255,0.1)',
-                    fontFamily: 'Inter, sans-serif',
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
-                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
-                    e.currentTarget.style.color = '#FFFFFF';
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
-                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)';
-                    e.currentTarget.style.color = 'rgba(255,255,255,0.7)';
-                  }}
-                >
-                  History ↗
-                </Link>
-              )}
+            {/* Middle row: Progress Tracking visual timeline */}
+            <div className="mt-2 py-3 px-4 rounded-xl bg-white/[0.015] border border-white/[0.04] flex items-center justify-between relative overflow-hidden">
+              {/* Connection Line Wrapper */}
+              <div className="absolute top-[27px] h-[2px] z-0" style={{ left: '16.7%', right: '16.7%' }}>
+                {/* Background line */}
+                <div className="w-full h-full bg-white/5" />
+                {/* Filled line */}
+                <div className="absolute top-0 left-0 h-full transition-all duration-500"
+                     style={{
+                       width: task.status === 'Claimed' ? '0%' : task.status === 'Submitted' ? '50%' : '100%',
+                       background: task.status === 'Rejected' ? '#EF4444' : '#10B981',
+                       opacity: 0.4
+                     }} 
+                />
+              </div>
 
-              {(task.status === 'Claimed' || task.status === 'Submitted') && (
-                <button
-                  onClick={() => setSubmitTarget(task)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer border transition-all"
-                  style={{
-                    background: 'rgba(59,130,246,0.08)',
-                    color: '#60A5FA',
-                    borderColor: 'rgba(59,130,246,0.25)',
-                    fontFamily: 'Inter, sans-serif',
-                    transition: 'background 0.15s, border-color 0.15s',
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.background = 'rgba(59,130,246,0.16)';
-                    e.currentTarget.style.borderColor = 'rgba(59,130,246,0.4)';
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.background = 'rgba(59,130,246,0.08)';
-                    e.currentTarget.style.borderColor = 'rgba(59,130,246,0.25)';
-                  }}>
-                  <IconUpload />
-                  {task.status === 'Submitted' ? 'Re-submit' : 'Submit'}
-                </button>
-              )}
+              {/* Step 1: Accepted */}
+              <div className="flex flex-col items-center gap-1.5 z-10 flex-1">
+                <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold transition-all duration-300 ${
+                  task.status === 'Claimed'
+                    ? 'bg-[#F59E0B]/20 border-2 border-[#F59E0B] text-[#F59E0B] shadow-[0_0_8px_rgba(245,158,11,0.4)]'
+                    : 'bg-[#10B981]/25 border border-[#10B981]/50 text-[#10B981]'
+                }`}>
+                  {task.status === 'Claimed' ? '●' : '✓'}
+                </div>
+                <span className={`text-[10px] font-semibold tracking-wide uppercase ${
+                  task.status === 'Claimed' ? 'text-[#F59E0B]' : 'text-[#10B981]/70'
+                }`}>Accepted</span>
+              </div>
 
-              {task.status ? (
-                <span
-                  className={`inline-block px-2.5 py-[3px] rounded-full text-[11px] font-medium ${STATUS_CLASS[task.status] || ''}`}
-                  style={{ fontFamily: 'Inter, sans-serif' }}>
-                  {task.status}
+              {/* Step 2: Under Review */}
+              <div className="flex flex-col items-center gap-1.5 z-10 flex-1">
+                <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold transition-all duration-300 ${
+                  task.status === 'Claimed'
+                    ? 'bg-white/5 border border-white/10 text-white/20'
+                    : task.status === 'Submitted'
+                    ? 'bg-[#3B82F6]/20 border-2 border-[#3B82F6] text-[#3B82F6] shadow-[0_0_8px_rgba(59,130,246,0.4)]'
+                    : 'bg-[#10B981]/25 border border-[#10B981]/50 text-[#10B981]'
+                }`}>
+                  {task.status === 'Claimed' ? '2' : task.status === 'Submitted' ? '●' : '✓'}
+                </div>
+                <span className={`text-[10px] font-semibold tracking-wide uppercase ${
+                  task.status === 'Claimed' ? 'text-white/20' : task.status === 'Submitted' ? 'text-[#3B82F6]' : 'text-[#10B981]/70'
+                }`}>Under Review</span>
+              </div>
+
+              {/* Step 3: Completed */}
+              <div className="flex flex-col items-center gap-1.5 z-10 flex-1">
+                <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold transition-all duration-300 ${
+                  task.status === 'Approved'
+                    ? 'bg-[#10B981]/20 border-2 border-[#10B981] text-[#10B981] shadow-[0_0_8px_rgba(16,185,129,0.4)]'
+                    : task.status === 'Rejected'
+                    ? 'bg-[#EF4444]/20 border-2 border-[#EF4444] text-[#EF4444] shadow-[0_0_8px_rgba(239,68,68,0.4)]'
+                    : 'bg-white/5 border border-white/10 text-white/20'
+                }`}>
+                  {task.status === 'Approved' ? '✓' : task.status === 'Rejected' ? '✗' : '3'}
+                </div>
+                <span className={`text-[10px] font-semibold tracking-wide uppercase ${
+                  task.status === 'Approved'
+                    ? 'text-[#10B981]'
+                    : task.status === 'Rejected'
+                    ? 'text-[#EF4444]'
+                    : 'text-white/20'
+                }`}>
+                  {task.status === 'Rejected' ? 'Rejected' : 'Completed'}
                 </span>
-              ) : (
-                <span
-                  className="inline-block px-2.5 py-[3px] rounded-full text-[11px] font-medium status-badge-Open"
-                  style={{ fontFamily: 'Inter, sans-serif' }}>
-                  —
-                </span>
-              )}
+              </div>
             </div>
           </div>
         ))}

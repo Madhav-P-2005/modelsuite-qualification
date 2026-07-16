@@ -5,6 +5,7 @@ import RegisterPage from './pages/RegisterPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import SubmissionsPage from './pages/admin/SubmissionsPage';
 import TalentDashboard from './pages/talent/TalentDashboard';
+import MyTasksPage from './pages/talent/MyTasksPage';
 import SubmissionTimelinePage from './pages/SubmissionTimelinePage';
 import NotFoundPage from './pages/NotFoundPage';
 // "Unauthorized" message — confusing UX for the user
@@ -52,7 +53,7 @@ function App() {
             path="/talent/tasks"
             element={
               <PrivateRoute role="Talent">
-                <TalentDashboard />
+                <MyTasksPage />
               </PrivateRoute>
             }
           />
